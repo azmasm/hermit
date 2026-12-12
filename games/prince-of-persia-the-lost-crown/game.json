@@ -1,0 +1,27 @@
+{
+ "title_id": "0100210019428000",
+ "name": "Prince of Persia: The Lost Crown",
+ "version": "1.4.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v851968"
+   ],
+   "version_names": {
+    "v851968": "1.4.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "74fd8503535203f22282055b9c546fa8cc993917"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
