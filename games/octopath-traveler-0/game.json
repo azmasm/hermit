@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "e38d313fccf2a63abd5bb449ae66fef35320900d",
+    "commit": "4ec1c57446f8c185e7e732c7e552a105ea4a784c",
     "builder": {
      "script": "games/ot0/scripts/build_ot0.py",
      "args": [
