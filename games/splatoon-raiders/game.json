@@ -26,7 +26,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "fd4969b1513bcea5532f38f231742bf6561ef717"
+    "commit": "c6c8d4ea46f8c011fce56f4de03753cf0a317dae"
    },
    "watch": [
     "games/splr",
