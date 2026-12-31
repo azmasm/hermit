@@ -1,0 +1,27 @@
+{
+ "title_id": "010067E01198A000",
+ "name": "Biped",
+ "version": "2.0.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "2.0.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "85c30fee810ebd258eb33fe75b1dce8d6b5bcb37"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.0.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
