@@ -1,0 +1,11 @@
+{
+ "title_id": "040041601D83A000",
+ "name": "Drag x Drive",
+ "version": "update v196608",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "6489143739195d5cf62c37e3231daf6a2641b337"
+ },
+ "disk_gb": 50
+}
