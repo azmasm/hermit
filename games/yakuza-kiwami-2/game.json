@@ -1,0 +1,11 @@
+{
+ "title_id": "04007D1024268000",
+ "name": "Yakuza Kiwami 2",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "1a1dbbffbdb6890eadd9e7c2543a228258bc5ee8"
+ },
+ "disk_gb": 50
+}
