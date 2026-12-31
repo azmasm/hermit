@@ -1,0 +1,11 @@
+{
+ "title_id": "0400322024480000",
+ "name": "Virtua Fighter 5 R.E.V.O. World Stage",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "155bc624bb3b3dc403469f6ff36f8e63072e19c2"
+ },
+ "disk_gb": 50
+}

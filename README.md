@@ -142,6 +142,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | TRUXTON EXTREME | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/0705ae2b9051044425016c2dd8d9add52f50e838/dm/games/0400E5502720C000). | [games/truxton-extreme](games/truxton-extreme) |
 | Clive Barker's Hellraiser: Revival | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/e8d3185bf0085e1b65a535322b05bbba81406c66/dm/games/04001A3028890000). | [games/clive-barker-s-hellraiser-revival](games/clive-barker-s-hellraiser-revival) |
 | Yakuza Kiwami 2 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/1a1dbbffbdb6890eadd9e7c2543a228258bc5ee8/dm/games/04007D1024268000). | [games/yakuza-kiwami-2](games/yakuza-kiwami-2) |
+| Virtua Fighter 5 R.E.V.O. World Stage | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/155bc624bb3b3dc403469f6ff36f8e63072e19c2/dm/games/0400322024480000). | [games/virtua-fighter-5-r-e-v-o-world-stage](games/virtua-fighter-5-r-e-v-o-world-stage) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -246,6 +247,7 @@ The files your dump tool wrote, for example:
 | TRUXTON EXTREME | `base/` (exefs and romfs) |
 | Clive Barker's Hellraiser: Revival | `base/` (exefs and romfs) |
 | Yakuza Kiwami 2 | `base/` (exefs and romfs) |
+| Virtua Fighter 5 R.E.V.O. World Stage | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
