@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "ba822da0f1dea6ddbd54b4990524ece8dd10c315",
+    "commit": "4bad1962053207a893aa64c25b484165ee510bf0",
     "builder": {
      "script": "games/ark/build.py",
      "cwd": "games/ark",
