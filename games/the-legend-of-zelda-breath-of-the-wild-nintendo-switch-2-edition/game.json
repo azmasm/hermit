@@ -27,7 +27,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "293bc7a28270ed9bfe530ee15afdafb6f7657708"
+    "commit": "48039347ce98b038298c2ff7e1404ee1742b77b2"
    },
    "watch": [
     "games/botw2",
