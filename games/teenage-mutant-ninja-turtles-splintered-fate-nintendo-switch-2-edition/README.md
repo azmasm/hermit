@@ -1,12 +1,12 @@
 # Teenage Mutant Ninja Turtles: Splintered Fate – Nintendo Switch 2 Edition
 
-Title ID `04005CF01E784001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/8f54624244df8acb005495cec77a162cd815f50b/dm/games/04005CF01E784001) for how far it plays and on which Mac.
+Title ID `04005CF01E784001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/899eaa841698365bf25c395d85b71cd11ca006da/dm/games/04005CF01E784001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04005CF01E784001`](https://github.com/seedds/nxnative/tree/8f54624244df8acb005495cec77a162cd815f50b/dm/games/04005CF01E784001) |
+| Profile and notes | [nxnative `dm/games/04005CF01E784001`](https://github.com/seedds/nxnative/tree/899eaa841698365bf25c395d85b71cd11ca006da/dm/games/04005CF01E784001) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
