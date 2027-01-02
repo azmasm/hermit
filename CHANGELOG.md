@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 (1)
+
+- **Ready to play is back in games built with a newer nxnative.** Since late November, a game opened from Finder, the Dock or Spotlight showed nxnative's own start window instead. Build the game again to get it.
+- **Ready to play now has what nxnative added to its window:** who is playing, the microphone to use, players on your network, and nxnative's shader list options. If a cloud save and this Mac's save have both changed, it asks which one to keep.
+
 ## 2026-12-25 (2)
 
 - **Games no longer ask you to send shaders their build already has.** This affected games built with a newer nxnative (since 2026-11-29). Build the game again to get the fix.

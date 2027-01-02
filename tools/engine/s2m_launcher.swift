@@ -1,9 +1,11 @@
 // (switch2mac) The settings window a game built by Hermit shows before it starts, when it is opened from Finder, the Dock or Spotlight: the same "Ready to play"
-// screen as Hermit's own (its Play opens it there and starts the game with DM_LAUNCHER=0, so this window does not show twice). tools/engine/patch.py puts this
-// file in place of nxnative's dm/mac/Launcher.swift when the engine's launcher model (dm/ios/Sources/LauncherSettings.swift) has what it reads; an engine without it keeps
-// nxnative's own window. Everything else is nxnative's: launch.json's settings, the saved choices (launcher.<VAR> in the app's preferences, which Hermit's sheet
-// writes too), launcher.c's handling of 0 / 1 / 2, "hold Option at launch" when the window is switched off. Play (Return) starts the game; the X (Esc, ⌘Q) quits
-// without it. The window never takes focus by itself: an app opened in the background (open -g) keeps it behind until the player switches to it
+// screen as Hermit's own (its Play opens it there and starts the game with DM_LAUNCHER=0, so this window does not show twice).
+// hermit.py (launcher_window) puts this file's LauncherView and Launcher in place of the two of the same name in nxnative's dm/mac/Launcher.swift. Everything else
+// in that file stays nxnative's: the functions launcher.c calls (they change with nxnative), launcher.json, the saved choices (launcher.<VAR> in the app's preferences,
+// which Hermit's sheet writes too), the cloud save check (SaveCheck), the microphone, "hold Option at launch" when the window is switched off.
+// #if S2M_<name>: a part only some nxnative versions have; hermit.py turns on those the engine has (LAUNCHER_PARTS). This file alone does not compile.
+// Play (Return) starts the game; the X (Esc, ⌘Q) quits without it. The window never takes focus by itself: an app opened in the background (open -g) keeps it
+// behind until the player switches to it
 import AppKit
 import CoreText
 import QuartzCore
@@ -122,6 +124,8 @@ struct LauncherView: View {
     let fit: (CGFloat) -> Void
     @AppStorage("window.show") private var show = true
     @AppStorage("window.advanced") private var advanced = false
+    @State private var checking = false
+    @State private var check = 0   // which Play the running check is for: one the player went on from without it is dropped
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -166,14 +170,14 @@ struct LauncherView: View {
                         }
                         if advanced { sections(basic: false) }
                     }
-                    CloudSavesCard()
+                    card { engineRows }
                 }
                 .padding(.horizontal, 30).padding(.bottom, 24)
             }
             Divider().opacity(0.3)
             HStack(spacing: 14) {
                 Toggle("", isOn: $show).toggleStyle(S2MSwitch()).labelsHidden()
-                Text(show ? "Show before playing" : "Show before playing (hold Option at launch to see it again)")
+                Text(checking ? "Checking the cloud save…" : show ? "Show before playing" : "Show before playing (hold Option at launch to see it again)")
                     .font(S2MFont.f(12)).foregroundStyle(.secondary).lineLimit(2)
                 Spacer(minLength: 8)
                 if m.changed {
@@ -184,7 +188,12 @@ struct LauncherView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Button { done(true) } label: {   // Play: red, as Hermit's Play
+                if checking {
+                    ProgressView().controlSize(.small)
+                    Button { goOn() } label: { Text("Play without it").font(S2MFont.f(13, .semibold)).lineLimit(1).fixedSize() }
+                        .buttonStyle(.plain).foregroundStyle(.secondary)
+                }
+                Button { start() } label: {   // Play: red, as Hermit's Play
                     HStack(spacing: 7) {
                         Image(systemName: "play.fill").font(.system(size: 12, weight: .bold))
                         Text("Play").font(S2MFont.f(13.5, .bold))
@@ -193,7 +202,7 @@ struct LauncherView: View {
                     .foregroundStyle(.black).padding(.horizontal, 26).padding(.vertical, 9)
                     .background(S2M.red, in: Capsule())
                 }
-                .buttonStyle(.plain).keyboardShortcut(.defaultAction)
+                .buttonStyle(.plain).keyboardShortcut(.defaultAction).disabled(checking).opacity(checking ? 0.5 : 1)
             }
             .padding(.horizontal, 30).padding(.vertical, 16)
         }
@@ -202,6 +211,85 @@ struct LauncherView: View {
         .background(S2M.background)
         .tint(S2M.green)
         .preferredColorScheme(.dark)
+        #if S2M_LAN
+        .onAppear { LanPlay.follow(m) }
+        .onChange(of: m.values["DM_NETWORK"] ?? "") { _, _ in LanPlay.follow(m) }
+        #endif
+    }
+
+    /// Play, once the cloud's save is compared with this Mac's: a save that changed on both sides is the player's pick, not the newer file's (nxnative's SaveCheck)
+    private func start() {
+        #if S2M_CHECK
+        #if S2M_FOLDER
+        let folder = SaveCheck.effectiveFolder()
+        guard SaveSyncReport.syncEnabled(folder) else { done(true); return }
+        let report = { SaveCheck.report(folder: folder) }
+        #else
+        let report = { SaveCheck.report() }
+        #endif
+        check += 1; checking = true
+        let mine = check
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = report()
+            DispatchQueue.main.async {
+                guard checking, check == mine else { return }   // the player played without it
+                checking = false
+                switch SaveCheck.ask(r, cancel: "Cancel") {
+                case .play(let choice): SaveCheck.apply(choice); done(true)
+                case .retry: start()
+                case .cancel: break   // back to the window, nothing chosen
+                }
+            }
+        }
+        #else
+        done(true)
+        #endif
+    }
+
+    private func goOn() {   // without waiting for the cloud's save: this Mac's, not sent
+        checking = false
+        #if S2M_CHECK
+        SaveCheck.apply("offline")
+        #endif
+        done(true)
+    }
+
+    /// What is not one of the game's settings: nxnative's own rows for the player and the shader list, and the cloud saves
+    @ViewBuilder private var engineRows: some View {
+        #if S2M_USER
+        engineRow { AccountUserRow(checking: checking) }
+        line
+        #endif
+        CloudSavesRows().disabled(checking)
+        #if S2M_MIC_MODEL
+        if m.values["DM_MIC"] == "1" { line; engineRow { MicrophoneDeviceRow(m: m) } }
+        #endif
+        #if S2M_MIC_ROW
+        if m.values["DM_MIC"] == "1" { line; engineRow { MicrophoneDeviceRow() } }
+        #endif
+        #if S2M_MIC_PICKER
+        if m.values["DM_MIC"] == "1" { line; engineRow { MicrophoneDevicePicker() } }
+        #endif
+        #if S2M_PEERS
+        if m.values["DM_NETWORK"] == "lan" { line; engineRow { LanPeersRow(m: m) } }
+        #endif
+        #if S2M_LIST_ROW
+        if PrewarmManifestUpdate.available { line; engineRow { PrewarmManifestRow() } }
+        #endif
+        #if S2M_LIST_SETTING
+        line; engineRow { PrewarmManifestSetting() }
+        #endif
+        #if S2M_SEND_ROW
+        if PrewarmUpload.available { line; engineRow { PrewarmUploadRow() } }
+        #endif
+        #if S2M_SEND_SETTING
+        line; engineRow { PrewarmUploadSetting() }
+        #endif
+    }
+    private var line: some View { Divider().opacity(0.25).padding(.leading, 18) }
+    private func engineRow<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+        VStack(alignment: .leading, spacing: 8, content: row).font(S2MFont.f(14, .medium))
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 13).frame(minHeight: 52)
     }
 
     @ViewBuilder private func sections(basic: Bool) -> some View {
@@ -230,7 +318,8 @@ struct LauncherView: View {
     /// The value a preset that is on sets for this row, and the preset's name ("Frame generation"), or nil.
     private func preset(_ env: String) -> (value: String, by: String)? {
         for p in s2mPresets {
-            guard let v = p.sets[env], let s = m.settings.first(where: { $0.env == p.on }), (m.values[p.on] ?? s.def) == s.onValue else { continue }
+            guard let v = p.sets[env], let s = m.settings.first(where: { $0.env == p.on }), (m.values[p.on] ?? s.def) == s.onValue,
+                  s.needs?.hasPrefix(env + "=") != true else { continue }   // newer nxnative: the switch shows only while this row has the value, so nothing is set for the player
             return (v, s.label.components(separatedBy: " (").first ?? s.label)
         }
         return nil
@@ -275,7 +364,7 @@ struct LauncherView: View {
 
 /// Cloud saves, as nxnative's window has them: a folder the save is synced through (dm/host/save_sync.h), kept in this app's preferences as cloudSaves.folder, which launcher.c
 /// puts into DM_SAVE_SYNC before the host starts; a DM_SAVE_SYNC an env file or the launch environment set wins, and is shown.
-private struct CloudSavesCard: View {
+private struct CloudSavesRows: View {
     @AppStorage("cloudSaves.folder") private var folder = ""
     private let fixed: String? = {
         let env = ProcessInfo.processInfo.environment
@@ -286,6 +375,9 @@ private struct CloudSavesCard: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
+            #if S2M_ICONS
+            RowSymbol(name: "icloud").font(S2MFont.f(14, .medium)).foregroundStyle(.secondary).frame(width: 20).padding(.trailing, -6).accessibilityHidden(true)   // as nxnative's rows around it
+            #endif
             VStack(alignment: .leading, spacing: 3) {
                 Text("Cloud saves").font(S2MFont.f(14, .medium))
                 Text(fixed.map { "\(Self.shown($0)) (env.txt)" } ?? (folder.isEmpty ? "Off: the save stays on this Mac" : Self.shown(folder)))
@@ -303,8 +395,6 @@ private struct CloudSavesCard: View {
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 13).frame(minHeight: 52)
-        .background(S2M.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.06)))
     }
 
     private func choose() {
@@ -367,34 +457,4 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
         NSApp.stop(nil)
         NSApp.postEvent(NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 0, data1: 0, data2: 0)!, atStart: true)
     }
-}
-
-enum LauncherWindowLayout {   // nxnative's (dm/ios/tests/launcher_layout_check.swift checks it)
-    static func fitted(_ frame: NSRect, extraHeight: CGFloat, visible: NSRect) -> NSRect {
-        let top = min(frame.maxY, visible.maxY)
-        let height = min(frame.height + extraHeight, top - visible.minY)
-        return NSRect(x: frame.minX, y: top - height, width: frame.width, height: height)
-    }
-}
-
-// 1: Play (the window's settings are in the environment), 0: the player quit, 2: no window (no launcher.json, or "Show before playing" off): launcher.c applies the saved choices
-@_cdecl("dm_mac_launcher")
-public func dmMacLauncher() -> Int32 {
-    guard let url = Bundle.main.resourceURL?.appendingPathComponent("dm/launcher.json"), let data = try? Data(contentsOf: url) else { return 2 }
-    guard let file = try? JSONDecoder().decode(SettingsFile.self, from: data), !file.settings.isEmpty else { fputs("[RED] launcher: dm/launcher.json cannot be read; starting the game\n", stderr); return 2 }
-    if (UserDefaults.standard.object(forKey: "window.show") as? Bool) == false && !NSEvent.modifierFlags.contains(.option) {
-        fputs("launcher: settings window off (hold Option at launch to show it)\n", stderr)
-        return 2
-    }
-    let model = LauncherModel(file.settings)
-    let app = NSApplication.shared, launcher = Launcher(model)
-    app.setActivationPolicy(.regular)
-    app.delegate = launcher
-    fputs("launcher: \(file.settings.count) settings shown (Hermit's window)\n", stderr)
-    app.run()
-    CATransaction.flush()
-    app.setActivationPolicy(.prohibited)   // the host is the game's app from here on
-    guard launcher.play else { fputs("launcher: quit without starting the game\n", stderr); return 0 }
-    model.apply()
-    return 1
 }

@@ -882,23 +882,63 @@ def storage(a):   # what building leaves behind, and --clean removes it: each ga
 # with the performance overlay top right (key 1) and the engine's own launch settings on key 2 in the Mario Kart style (tools/engine/patch.py adds them to the engine's host)
 # S2M_ENGINE names the engine in the shader list contribution the app writes, so a game's list only ever takes rows from its own build (tools/shader_list.py)
 S2M_LAUNCHER = ROOT / 'tools/engine/s2m_launcher.swift'
+# the parts of the window only some nxnative versions have (#if S2M_<name> in s2m_launcher.swift), by the call nxnative's own window makes
+LAUNCHER_PARTS = {'LAN': 'LanPlay.follow(m)', 'USER': 'AccountUserRow(checking: checking)', 'MIC_MODEL': 'MicrophoneDeviceRow(m: m)', 'MIC_ROW': 'MicrophoneDeviceRow()',
+                  'MIC_PICKER': 'MicrophoneDevicePicker()', 'LIST_ROW': 'PrewarmManifestRow()', 'LIST_SETTING': 'PrewarmManifestSetting()', 'SEND_ROW': 'PrewarmUploadRow()',
+                  'SEND_SETTING': 'PrewarmUploadSetting()'}
+LAUNCHER_DRAWN = ('SettingLine', 'SettingRow', 'AdvancedNavRow', 'AdvancedSettingsContent', 'CloudSavesRow', 'CloudSavesSection')   # what Hermit's window draws itself
+
+
 def launcher_window(nx):   # Hermit's "Ready to play" window in place of nxnative's settings window (dm/mac/Launcher.swift), shown when a game is opened outside Hermit
-    """Hermit's own Play starts games with DM_LAUNCHER=0 (its sheet is the window there), so the game's window shows only from Finder, the Dock or Spotlight. An engine
-    whose launcher model lacks what the window reads keeps nxnative's own window: a build never fails over this."""
-    lw, model = Path(nx) / 'dm/mac/Launcher.swift', Path(nx) / 'dm/ios/Sources/LauncherSettings.swift'
+    """Hermit's own Play starts games with DM_LAUNCHER=0 (its sheet is the window there), so the game's window shows only from Finder, the Dock or Spotlight. Only the window
+    is Hermit's; the functions launcher.c calls stay the engine's own, in the same file. An engine the window does not fit keeps nxnative's own: a build never fails over this."""
+    lw, model, pack = Path(nx) / 'dm/mac/Launcher.swift', Path(nx) / 'dm/ios/Sources/LauncherSettings.swift', Path(nx) / 'dm/mac/pack_app.py'
     mic_tester_ios_only(nx)
-    if not lw.is_file() or not model.is_file(): return
-    pack = Path(nx) / 'dm/mac/pack_app.py'
-    if pack.is_file() and 'LauncherHome.swift' in pack.read_text(errors='replace'):   # kid-with-sword-remake: the Mac window lays out the iPhone's home views, which use views of its own Launcher.swift (CloudSavesSection)
-        if 's2mManrope' in lw.read_text(errors='replace'):   # Hermit's window, put there by an earlier build (issue #161): the engine's own back from its checkout
-            subprocess.run(['git', '-C', str(nx), 'checkout', '-q', '--', 'dm/mac/Launcher.swift'], check=False)
-        print("  settings window: the engine's own (its Mac window is built with the iPhone launcher's home views)"); return
-    m = model.read_text(errors='replace')
-    need = ('struct SettingsFile', 'func sections(basic: Bool)', 'func rows(in section: String, basic: Bool)', 'func rangeLabel', 'var changed', 'func reset()', 'func apply()', 'let fixed: Set<String>', 'var basic: Bool', 'var onValue')
-    if not all(k in m for k in need) or 'dm_mac_launcher' not in lw.read_text(errors='replace'):
-        print("  settings window: nxnative's own (this engine's launcher model is older than Hermit's window needs)"); return
-    src = launcher_source()
-    if lw.read_bytes() != src: lw.write_bytes(src); print("  settings window: Hermit's Ready to play")
+    if not lw.is_file() or not model.is_file() or not pack.is_file(): return
+    now = own = lw.read_text(errors='replace')
+    if 's2mManrope' in now:   # Hermit's window, put there by an earlier build: the engine's own from its checkout
+        own = subprocess.run(['git', '-C', str(nx), 'show', 'HEAD:dm/mac/Launcher.swift'], capture_output=True, text=True, errors='replace').stdout
+        if 'dm_mac_launcher' not in own or 's2mManrope' in own: return
+    def keep(why):
+        if lw.read_text(errors='replace') != own: lw.write_text(own)
+        print(f"  settings window: nxnative's own ({why})")
+    packed = pack.read_text(errors='replace')
+    if 'LauncherHome.swift' in packed:   # kid-with-sword-remake: the Mac window lays out the iPhone's home views, which use views of its own Launcher.swift (issue #161)
+        return keep("this build's Mac window is made with the iPhone launcher's home views")
+    src, missed = launcher_source(own, model.parent)
+    if not src: return keep("Hermit's does not fit this version yet")
+    if src == now: return
+    lw.write_text(src)
+    names = {'Launcher.swift', 'LauncherSettings.swift'} | set(re.findall(r'\b\w+\.swift\b', packed))
+    files = [lw] + [model.parent / n for n in sorted(names) if n != 'Launcher.swift' and (model.parent / n).is_file()]
+    r = subprocess.run(['xcrun', '--sdk', 'macosx', 'swiftc', '-typecheck', '-swift-version', '5', '-parse-as-library', '-target', 'arm64-apple-macos26.0', *map(str, files)], capture_output=True, text=True, errors='replace')
+    if r.returncode:
+        bad = next((x for x in r.stderr.splitlines() if ' error: ' in x), r.stderr.strip()[:200])
+        return keep("Hermit's does not compile with this version: " + bad.split(' error: ')[-1])
+    print("  settings window: Hermit's Ready to play" + (f' (without nxnative\'s {", ".join(missed)})' if missed else ''))
+
+
+def launcher_source(own, sources):
+    """nxnative's Launcher.swift (`own`) with Hermit's LauncherView and Launcher for its own two, and the rows of nxnative's window that Hermit's does not show. (None, []): it does not fit"""
+    def block(head):   # a top-level declaration with the /// comment above it
+        m = re.findall(r'(?m)(?:^///.*\n)*^' + head + r'[^\n]*\{\n(?:.*\n)*?\}\n', own)
+        return m[0] if len(m) == 1 else None
+    view, window = block('struct LauncherView: View '), block('private final class Launcher: NSObject')
+    if not view or not window or 'Launcher(model)' not in own or 'launcher.play' not in own: return None, []
+    on = [k for k, call in LAUNCHER_PARTS.items() if call in view]
+    rows = Path(sources) / 'LauncherRow.swift'; rows = rows.read_text(errors='replace') if rows.is_file() else ''
+    if 'LAN' in on and 'struct LanPeersRow' in rows: on.append('PEERS')
+    if 'USER' in on and 'struct RowSymbol' in rows: on.append('ICONS')   # nxnative's rows begin with a symbol: the cloud saves between them too
+    if 'enum SaveCheck' in own: on.append('CHECK')
+    if 'func effectiveFolder(' in own and 'func report(folder:' in own: on.append('FOLDER')
+    called = set(re.findall(r'\b([A-Z]\w*(?:Row|Section|Setting|Settings|Picker|Content|Line))\(', view))
+    missed = sorted(called - set(LAUNCHER_DRAWN) - {c.split('(')[0] for k, c in LAUNCHER_PARTS.items() if k in on})
+    src = S2M_LAUNCHER.read_text()
+    for k in on: src = src.replace(f'#if S2M_{k}\n', '#if true\n')
+    src = re.sub(r'(?m)^(import \w+|private func info\(.*)\n', '', src)
+    if S2M_FONT.is_file():   # Manrope in its empty `let s2mManrope = ""` line (the system face when the font is missing)
+        src = src.replace('let s2mManrope = ""', 'let s2mManrope = "' + base64.b64encode(S2M_FONT.read_bytes()).decode() + '"', 1)
+    return own.replace(view, '').replace(window, '').replace('import AppKit\n', 'import AppKit\nimport CoreText\nimport QuartzCore\n', 1).replace('import QuartzCore\nimport QuartzCore', 'import QuartzCore', 1) + '\n' + src, missed
 
 
 def mic_tester_ios_only(nx):
@@ -918,13 +958,6 @@ def mic_tester_ios_only(nx):
 
 
 S2M_FONT = ROOT / 'app/fonts/Manrope.ttf'   # Hermit's interface face (SIL OFL 1.1, app/fonts/Manrope-OFL.txt)
-def launcher_source():   # the window's source with Manrope written into its empty `let s2mManrope = ""` line (the system face when the font is missing)
-    src = S2M_LAUNCHER.read_text()
-    if S2M_FONT.is_file():
-        src = src.replace('let s2mManrope = ""', 'let s2mManrope = "' + base64.b64encode(S2M_FONT.read_bytes()).decode() + '"', 1)
-    return src.encode()
-
-
 def app_switches(g):   # an untested build says so in the overlay (S2M_ENGINE=<kind>-untested) and skips shader-list prompts; a build's own "switches" in game.json follow
     b = g.get('build', {}); label = b.get('name', '') if not b.get('untested') else ''
     return '\n'.join([f'S2M_ENGINE={g["engine"]["kind"]}-' + ('untested' if b.get('untested') else g["engine"]["commit"][:12])]
