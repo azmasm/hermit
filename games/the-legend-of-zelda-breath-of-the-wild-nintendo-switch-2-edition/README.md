@@ -1,12 +1,12 @@
 # The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition
 
-Title ID `04007EF00011E001`, version 1.9.0 (its dump holds it as the base game, with no separate update). Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/f5d49a377f8fe0eccec16e1f1177da8ef770a3d2/dm/games/04007EF00011E001) for how far it plays and on which Mac.
+Title ID `04007EF00011E001`, version 1.9.0 (its dump holds it as the base game, with no separate update). Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/274a0e2d12445b55092b7d8f28ae605a9857bebe/dm/games/04007EF00011E001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04007EF00011E001`](https://github.com/seedds/nxnative/tree/f5d49a377f8fe0eccec16e1f1177da8ef770a3d2/dm/games/04007EF00011E001) |
+| Profile and notes | [nxnative `dm/games/04007EF00011E001`](https://github.com/seedds/nxnative/tree/274a0e2d12445b55092b7d8f28ae605a9857bebe/dm/games/04007EF00011E001) |
 | Dump | a `.nup`, or a folder with `base/` (exefs and romfs; nxnative only) |
 
 ## MacNativeGames build (`games/botw2`)
