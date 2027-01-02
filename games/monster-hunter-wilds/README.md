@@ -1,12 +1,12 @@
 # Monster Hunter Wilds
 
-Title ID `04000D2024A7C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/7c79f27fefd762bb8c4f79d04145600e7f8364fc/dm/games/04000D2024A7C000) for how far it plays and on which Mac.
+Title ID `04000D2024A7C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/3a073990683cf1b0610141e9f3fdd36377b43774/dm/games/04000D2024A7C000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04000D2024A7C000`](https://github.com/seedds/nxnative/tree/7c79f27fefd762bb8c4f79d04145600e7f8364fc/dm/games/04000D2024A7C000) |
+| Profile and notes | [nxnative `dm/games/04000D2024A7C000`](https://github.com/seedds/nxnative/tree/3a073990683cf1b0610141e9f3fdd36377b43774/dm/games/04000D2024A7C000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
