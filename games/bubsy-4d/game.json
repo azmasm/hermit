@@ -1,0 +1,11 @@
+{
+ "title_id": "0400F9E025342000",
+ "name": "Bubsy 4D",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "9e6e341969ae6acc0d3c0c93d9bfcafb504ea8ff"
+ },
+ "disk_gb": 50
+}
