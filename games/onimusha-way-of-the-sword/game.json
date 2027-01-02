@@ -1,0 +1,11 @@
+{
+ "title_id": "0400D940263CC000",
+ "name": "Onimusha: Way of the Sword",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "ef56cf7e94e1ae3fc3705927a30df037d2e50ec1"
+ },
+ "disk_gb": 50
+}

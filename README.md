@@ -151,6 +151,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Bubsy 4D | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/9e6e341969ae6acc0d3c0c93d9bfcafb504ea8ff/dm/games/0400F9E025342000). | [games/bubsy-4d](games/bubsy-4d) |
 | Minecraft Dungeons II | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/7da42f725800722dee00d64c24bbc22f597fc361/dm/games/04000D9025B16000). | [games/minecraft-dungeons-ii](games/minecraft-dungeons-ii) |
 | Teenage Mutant Ninja Turtles: Splintered Fate – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/8f54624244df8acb005495cec77a162cd815f50b/dm/games/04005CF01E784001). | [games/teenage-mutant-ninja-turtles-splintered-fate-nintendo-switch-2-edition](games/teenage-mutant-ninja-turtles-splintered-fate-nintendo-switch-2-edition) |
+| Onimusha: Way of the Sword | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/ef56cf7e94e1ae3fc3705927a30df037d2e50ec1/dm/games/0400D940263CC000). | [games/onimusha-way-of-the-sword](games/onimusha-way-of-the-sword) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -264,6 +265,7 @@ The files your dump tool wrote, for example:
 | Bubsy 4D | `base/` (exefs and romfs) |
 | Minecraft Dungeons II | `base/` (exefs and romfs) |
 | Teenage Mutant Ninja Turtles: Splintered Fate – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Onimusha: Way of the Sword | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
