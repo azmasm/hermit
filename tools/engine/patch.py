@@ -2,7 +2,7 @@
 """Hermit's additions in another nxnative checkout (upstream nxnative for Donkey Kong Bananza, pokopia-native's for Pokémon Pokopia), as hermit.py build applies them:
 
   - Mario Kart World's overlay (key 1) and settings panel (key 2): tools/engine/s2m_ui.m copied in, with the shared shader list's offer (tools/engine/s2m_share.m, a copy of hermit-builds' dm/host/s2m_share.m), two calls in front_mac.m, the file in the host's Makefile
-  - the overlay's data: mtl_cur_frame (nvn_mtl.m) and nvn_game_size (hle_nvn.c), when the checkout lacks them
+  - the overlay's data: mtl_cur_frame and s2m_fg_shown (nvn_mtl.m, or the file nxnative keeps the count in) and nvn_game_size (hle_nvn.c), when the checkout lacks them
   - the "Performance overlay" row in the app's settings list (dm/games/settings.py)
 
   tools/engine/patch.py <nxnative checkout>
@@ -47,13 +47,17 @@ def main():
             'if (cmd) return e;   // ⌘ shortcuts go to the menu')   # pokopia-native's (8c34a990: Shift, Control and Option as game keys, F1 its Settings window)
     edit(fm, next((k for k in keys if k in fm.read_text()), keys[0]),
          '            if (s2m_ui_key(e)) return nil;   // (switch2mac) keys 1 and 2, and every key while the settings panel is open\n', 'keys 1 and 2')
-    mtl = nvn / 'nvn_mtl.m'
-    if 's2m_fg_shown(void)' not in mtl.read_text():   # the overlay's shown frame rate with frame generation: the engine's count where it has one
-        t = mtl.read_text()
-        mtl.write_text(t.rstrip('\n') + '\nuint64_t s2m_fg_shown(void) { return %s; }   // (switch2mac) the overlay: pictures shown after a generated frame\n' % ('g_fg_shown' if 'static uint64_t g_fg_shown;' in t else '0'))
-        print('  nvn_mtl.m: s2m_fg_shown')
-    if 'mtl_cur_frame(void) {' not in mtl.read_text():
-        edit(mtl, 'static _Atomic uint64_t g_cur_frame;', 'uint64_t mtl_cur_frame(void) { return atomic_load(&g_cur_frame); }   // (switch2mac) the overlay\'s frames per second\n', 'mtl_cur_frame')
+    # the overlay's two counts are added to the file that keeps them: nvn_mtl.m, or since nxnative split it (2027-01-01, d2cddd60bd58 and after) nvn_device.m and nvn_present.m
+    mtl = nvn / 'nvn_mtl.m'; files = [mtl] + sorted(f for f in nvn.glob('*.m') if f != mtl); texts = {f: f.read_text() for f in files}
+    if not any('s2m_fg_shown(void)' in t for t in texts.values()):   # the overlay's shown frame rate with frame generation: the engine's count where it has one
+        f = next((f for f in files if 'static uint64_t g_fg_shown;' in texts[f]), None)
+        if f is None and any('g_fg_shown' in t for t in texts.values()): sys.exit(f'{nvn}: g_fg_shown is no longer declared as Hermit knows it (s2m_fg_shown): this engine version is not one Hermit knows')   # else the overlay would show 0 without a word
+        g = f or mtl
+        g.write_text(texts[g].rstrip('\n') + '\nuint64_t s2m_fg_shown(void) { return %s; }   // (switch2mac) the overlay: pictures shown after a generated frame\n' % ('g_fg_shown' if f else '0'))
+        print(f'  {g.name}: s2m_fg_shown')
+    if not any('mtl_cur_frame(void) {' in t for t in texts.values()):
+        g, line = next(((f, l) for f in files for l in texts[f].split('\n') if l.startswith(('static _Atomic uint64_t g_cur_frame;', '_Atomic uint64_t g_cur_frame;'))), (mtl, 'static _Atomic uint64_t g_cur_frame;'))
+        edit(g, line, 'uint64_t mtl_cur_frame(void) { return atomic_load(&g_cur_frame); }   // (switch2mac) the overlay\'s frames per second\n', 'mtl_cur_frame')
     hn = nvn / 'hle_nvn.c'
     if 'void nvn_game_size(' not in hn.read_text():
         s = hn.read_text(); k = 'static const int *present_crop('
