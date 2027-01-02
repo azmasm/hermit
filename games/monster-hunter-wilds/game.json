@@ -1,0 +1,11 @@
+{
+ "title_id": "04000D2024A7C000",
+ "name": "Monster Hunter Wilds",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "7c79f27fefd762bb8c4f79d04145600e7f8364fc"
+ },
+ "disk_gb": 50
+}
