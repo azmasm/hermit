@@ -1,0 +1,11 @@
+{
+ "title_id": "04005CF01E784001",
+ "name": "Teenage Mutant Ninja Turtles: Splintered Fate – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "8f54624244df8acb005495cec77a162cd815f50b"
+ },
+ "disk_gb": 50
+}
