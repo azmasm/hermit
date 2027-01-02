@@ -1,12 +1,12 @@
 # ELDEN RING Tarnished Edition
 
-Title ID `0400F5802371E000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/a6d34a0d840ae30beb2268bd371eb211245cee6c/dm/games/0400F5802371E000) for how far it plays and on which Mac.
+Title ID `0400F5802371E000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/f5d49a377f8fe0eccec16e1f1177da8ef770a3d2/dm/games/0400F5802371E000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400F5802371E000`](https://github.com/seedds/nxnative/tree/a6d34a0d840ae30beb2268bd371eb211245cee6c/dm/games/0400F5802371E000) |
+| Profile and notes | [nxnative `dm/games/0400F5802371E000`](https://github.com/seedds/nxnative/tree/f5d49a377f8fe0eccec16e1f1177da8ef770a3d2/dm/games/0400F5802371E000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
