@@ -1,0 +1,11 @@
+{
+ "title_id": "0400BD002562A000",
+ "name": "RIICHI MAHJONG",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "306146b745f8385255808c734dead9a7c555672c"
+ },
+ "disk_gb": 50
+}
