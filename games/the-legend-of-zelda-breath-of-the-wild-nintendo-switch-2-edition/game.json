@@ -9,7 +9,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "a6d34a0d840ae30beb2268bd371eb211245cee6c"
+    "commit": "f5d49a377f8fe0eccec16e1f1177da8ef770a3d2"
    },
    "versions": [
     "v0"
