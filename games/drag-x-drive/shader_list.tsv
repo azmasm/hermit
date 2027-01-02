@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=040041601D83A000	engine=nxnative-e6854355a843
-# Drag x Drive, built with nxnative at e6854355a843. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=040041601D83A000	engine=nxnative-7ee2867f5645
+# Drag x Drive, built with nxnative at 7ee2867f5645. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
