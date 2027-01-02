@@ -1,12 +1,12 @@
 # Two Point Museum
 
-Title ID `0400A02022D2A000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/e424e5ea01e5409409ec277fc314523bb364b37d/dm/games/0400A02022D2A000) for how far it plays and on which Mac.
+Title ID `0400A02022D2A000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/5a24559863bb8ce24e432c5cb7052be12bfd5fd0/dm/games/0400A02022D2A000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400A02022D2A000`](https://github.com/seedds/nxnative/tree/e424e5ea01e5409409ec277fc314523bb364b37d/dm/games/0400A02022D2A000) |
+| Profile and notes | [nxnative `dm/games/0400A02022D2A000`](https://github.com/seedds/nxnative/tree/5a24559863bb8ce24e432c5cb7052be12bfd5fd0/dm/games/0400A02022D2A000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
